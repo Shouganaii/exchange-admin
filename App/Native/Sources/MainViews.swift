@@ -23,6 +23,7 @@ struct ContentView: View {
             .toolbarBackground(Theme.base, for: .windowToolbar)
         }
         .overlay(alignment: .bottom) { ToastView().animation(.spring(response: 0.35, dampingFraction: 0.8), value: app.toast) }
+        .sheet(isPresented: $app.showUpgrade) { UpgradeView().environmentObject(app) }
     }
 
     // MARK: Sidebar
@@ -90,6 +91,8 @@ struct ContentView: View {
     private var advancedToggle: some View {
         VStack(spacing: 0) {
             Divider().overlay(Theme.line)
+            PlanStatus()
+            Divider().overlay(Theme.line)
             Toggle(isOn: $app.showAdvanced.animation(.easeOut(duration: 0.2))) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Show advanced tasks").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text)
@@ -121,7 +124,8 @@ struct ContentView: View {
                 SidebarIcon(symbol: Icons.symbol(op.icon), color: op.destructive ? Theme.danger : Theme.hue(op.category))
             }
             Spacer(minLength: 0)
-            if op.advanced { Text(Theme.portal ? "Advanced" : "ADV").font(Theme.labelFont(8, .bold)).foregroundStyle(Theme.secondary) }
+            if app.isLocked(op) { ProTag() }
+            else if op.advanced { Text(Theme.portal ? "Advanced" : "ADV").font(Theme.labelFont(8, .bold)).foregroundStyle(Theme.secondary) }
         }
         .contextMenu {
             Button(app.isPinned(op.id) ? "Unpin from Quick access" : "Pin to Quick access") { app.togglePin(op.id) }
@@ -473,7 +477,7 @@ private struct CategoryTaskRow: View {
                 Image(systemName: Icons.symbol(op.icon)).font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(op.destructive ? Theme.danger : hue).frame(width: 18)
                 Text(op.title).font(.system(size: 13)).foregroundStyle(Theme.text)
-                if op.advanced { Badge(text: "Advanced", color: Theme.secondary) }
+                if app.isLocked(op) { ProTag() } else if op.advanced { Badge(text: "Advanced", color: Theme.secondary) }
                 Spacer(minLength: 4)
                 if app.isPinned(op.id) { Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(hue.opacity(0.7)) }
                 Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.faint).opacity(hover ? 1 : 0)

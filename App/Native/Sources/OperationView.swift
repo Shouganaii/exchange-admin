@@ -97,6 +97,9 @@ struct OperationView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header.appear()
+                    if app.isLocked(op) {
+                        ProLockCard(op: op).appear(delay: 0.05)
+                    } else {
                     SignInBanner()
                     if op.isPairs { pairsCard.appear(delay: 0.05) }
                     if !op.fields.isEmpty {
@@ -110,13 +113,14 @@ struct OperationView: View {
                             .id("results")
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
+                    }
                 }
                 .padding(28)
                 .frame(maxWidth: 1040, alignment: .leading)
                 .frame(maxWidth: .infinity)
                 .animation(.easeOut(duration: 0.3), value: model.run?.id)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !app.isLocked(op) { actionBar } }
             .onChange(of: model.run?.id) { _ in withAnimation { proxy.scrollTo("results", anchor: .top) } }
             .onChange(of: model.mode) { m in
                 // Switching to the workbook reads it straight away
@@ -156,6 +160,7 @@ struct OperationView: View {
                 if op.isPairs { Badge(text: "Bulk", color: Theme.primary) }
                 if op.destructive { Badge(text: "Removes access", color: Theme.danger) }
                 if op.advanced { Badge(text: "Advanced", color: Theme.secondary) }
+                if op.pro { Badge(text: "Pro", color: Theme.pro) }
             } trailing: {
                 PinButton(opId: op.id)
             }
@@ -322,7 +327,9 @@ struct OperationView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 if op.workbook == "distro" {
-                    Button { importModel = ImportModel() } label: { Label("Import people…", systemImage: "square.and.arrow.down.on.square") }
+                    Button { app.requirePro { importModel = ImportModel() } } label: {
+                        Label("Import people…", systemImage: app.hasPro ? "square.and.arrow.down.on.square" : "lock.fill")
+                    }
                         .buttonStyle(.neonPrimary)
                         .help("Bring in people from any spreadsheet, CSV or rows copied from Excel; the columns are matched for you")
                         .disabled(app.status.readOnlyMode)
@@ -359,7 +366,7 @@ struct OperationView: View {
             if op.workbook == "distro" {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.down.doc").foregroundStyle(dropTargeted ? Theme.primary : Theme.faint)
-                    Text(dropTargeted ? "Drop to import" : "Drop a spreadsheet or CSV here to import people. Any column layout works.")
+                    Text(dropTargeted ? "Drop to import" : "Drop a spreadsheet or CSV here to import people. Any column layout works." + (app.hasPro ? "" : " (Pro)"))
                         .font(.caption).foregroundStyle(dropTargeted ? Theme.primary : Theme.dim)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)
@@ -374,6 +381,7 @@ struct OperationView: View {
         }
         .onDrop(of: [.fileURL], isTargeted: op.workbook == "distro" ? $dropTargeted : .constant(false)) { providers in
             guard op.workbook == "distro", let provider = providers.first else { return false }
+            guard app.hasPro else { app.showUpgrade = true; return false }
             _ = provider.loadObject(ofClass: URL.self) { url, _ in
                 guard let url else { return }
                 DispatchQueue.main.async { importModel = ImportModel(path: url.path) }

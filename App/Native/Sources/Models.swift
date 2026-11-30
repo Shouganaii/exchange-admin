@@ -54,6 +54,8 @@ struct OperationDef: Identifiable, Hashable {
     let dangerWhen: [String: JSON]
     let readOnly: Bool
     let advanced: Bool
+    /// Needs Exchange Admin Pro (or the trial).
+    let pro: Bool
     let workbook: String?
     let guide: TaskGuide?
     /// Result column titles for this task, e.g. User → "Sender".
@@ -76,6 +78,7 @@ struct OperationDef: Identifiable, Hashable {
         dangerWhen = j["DangerWhen"].object ?? [:]
         readOnly = j["ReadOnly"].bool ?? false
         advanced = j["Advanced"].bool ?? false
+        pro = j["Pro"].bool ?? false
         workbook = j["Workbook"].string
         guide = TaskGuide(j["Guide"])
         columns = (j["Columns"].object ?? [:]).compactMapValues(\.string)

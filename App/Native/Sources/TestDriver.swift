@@ -45,6 +45,9 @@ enum TestDriver {
                 case "importReplace": importModel?.replace = arg.bool ?? false
                 case "confirmText": model?.confirmText = arg.string ?? ""
                 case "about": toggleAbout?()
+                case "upgrade": app.showUpgrade = arg.bool ?? true
+                case "trial": app.startTrial()
+                case "license": do { try app.activate(key: arg.string ?? "") } catch { trace("license: \(error.localizedDescription)", to: outDir) }
                 case "snap": snap(arg.string ?? "snap", to: outDir)
                 case "quit": NSApp.terminate(nil)
                 default: break

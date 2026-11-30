@@ -1,6 +1,6 @@
 # Exchange Admin
 
-**Created by [Shouganaii](https://github.com/Shouganaii).** Download the app from [Releases](https://github.com/Shouganaii/exchange-admin/releases) · How it's built: **[PROJECT.md](PROJECT.md)** · Security review: **[App/SECURITY.md](App/SECURITY.md)**
+**Created by [Shouganaii](https://github.com/Shouganaii).** Download the app from [Releases](https://github.com/Shouganaii/exchange-admin/releases) · How it's built: **[PROJECT.md](PROJECT.md)** · Security review: **[App/SECURITY.md](App/SECURITY.md)** · [Pricing](#pricing) · [License](LICENSE)
 
 A native Mac app for everyday Exchange Online admin work: distribution groups, Microsoft 365 groups, mailbox access, calendars, shared mailboxes, contacts and offboarding. It runs entirely on your Mac in its own window, with no web server or browser tab, and signs in with your normal Microsoft admin account (MFA included).
 
@@ -12,6 +12,20 @@ A native Mac app for everyday Exchange Online admin work: distribution groups, M
 4. Pick a task in the sidebar, fill it in, click **Preview changes** (⌘↩), check the results, then **Apply**.
 
 > Drag `Exchange Admin.app` to your Dock for one-click access. Quitting (⌘Q or closing the window) also signs you out.
+
+## Pricing
+
+| | **Free** | **Pro** | **Pro Team** |
+|---|---|---|---|
+| Price | $0, no time limit | **$49** per admin, per year | **$149** per year, up to 5 admins |
+| Groups, Microsoft 365 groups, mailbox & calendar access, mailboxes, contacts, offboarding | ✓ | ✓ | ✓ |
+| Activity log, CSV export, copy into Excel | ✓ | ✓ | ✓ |
+| Mail troubleshooting (message trace, quarantine, inbox rules, recover deleted email…) | | ✓ | ✓ |
+| Advanced management (compromised account check, deleted mailboxes, litigation hold, group health) | | ✓ | ✓ |
+| Import people from any Excel / CSV file | | ✓ | ✓ |
+| Formatted Excel reports | | ✓ | ✓ |
+
+Try every Pro tool free for 14 days from inside the app, with no card needed. Keys are checked on your Mac and nothing is sent anywhere. To buy, open **Exchange Admin → Exchange Admin Pro…** in the app (store link coming soon).
 
 ## Installing it as a regular app
 
@@ -130,7 +144,7 @@ Your activity log and saved reports live in `~/Library/Application Support/Excha
 
 ## Adding a new task
 
-Add a `Register-AdminOperation @{ ... }` block to a file in `App/Operations/` (add `Advanced = $true` for rarely used tools, `Guide = @{ How; Results; Tips; Cmdlets; Role }` for the in-app explanation and `Columns` to name the result columns). The app builds its form automatically from the definition; see the header of `App/Engine.ps1` for the fields. Support `$DryRun` so the task can be previewed, run `App/Tests/run-tests.sh`, then rebuild the app with `App/Native/build.sh` (the scripts are sealed inside it).
+Add a `Register-AdminOperation @{ ... }` block to a file in `App/Operations/` (add `Advanced = $true` for rarely used tools, `Pro = $true` to make it a Pro feature, `Guide = @{ How; Results; Tips; Cmdlets; Role }` for the in-app explanation and `Columns` to name the result columns). The app builds its form automatically from the definition; see the header of `App/Engine.ps1` for the fields. Support `$DryRun` so the task can be previewed, run `App/Tests/run-tests.sh`, then rebuild the app with `App/Native/build.sh` (the scripts are sealed inside it).
 
 ## Requirements
 

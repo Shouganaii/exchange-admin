@@ -85,7 +85,7 @@ Codebase: about 4,700 lines of Swift, 4,100 lines of PowerShell and 1,400 lines 
 
 ## Testing
 
-`App/Tests/run-tests.sh` runs **112 checks** without touching a real tenant:
+`App/Tests/run-tests.sh` runs **113 checks** without touching a real tenant:
 
 - `StubExchange.ps1` fakes every Exchange cmdlet the app uses, with realistic recipients, permissions, rules, devices and audit records.
 - `api_tests.py` previews and applies every task, then runs the security checks: missing or wrong session token, foreign origins and cross-site requests, path traversal, unknown commands, oversized requests, and the Content-Security-Policy header.
@@ -103,6 +103,13 @@ App/Tests/run-tests.sh             # test suite
 
 See [README.md](README.md) for day-to-day use.
 
+## Business model
+
+Free + Pro (see [README → Pricing](README.md#pricing)). The everyday tasks are free. Pro ($49 per admin per year, or $149 for a team of up to 5) adds Mail troubleshooting, Advanced management, spreadsheet import and Excel reports, with a 14-day in-app trial.
+- **License keys:** Ed25519-signed and checked offline (`Sources/License.swift`). The app still never contacts anything but Microsoft.
+- **The signing key** stays in the owner's Keychain. Keys are issued with `App/Native/Licensing/license.sh`.
+- **Source code:** published under a source-available [license](LICENSE). The signed app is distributed under the [EULA](EULA.md).
+
 ---
 
-© 2026 Shouganaii. All rights reserved.
+© 2026 Shouganaii. All rights reserved. See [LICENSE](LICENSE).

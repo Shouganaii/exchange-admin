@@ -115,6 +115,7 @@ Native app data lives in `~/Library/Application Support/Exchange Admin/` (the br
 | `Logs/activity.jsonl` | Audit trail: time, machine, local user, admin UPN, operation, mode, per-row results (emails, group names, statuses) | Directory `0700`, file `0600`; pruned after `LogRetentionDays` (default 365) |
 | `Results/*.xlsx` | Reports the admin chooses to save | `0600`; deleted after `ReportRetentionDays` (default 90) |
 | `Logs/engine.log` | Console output from the engine (no tokens or secrets) | `0600` |
+| `license.key`, `trial-started` | The Pro license key (licensee name, email, plan, seats, expiry, signature) and the trial start date | `0600`; checked offline against a built-in Ed25519 public key, so no licensing server is ever contacted |
 | `App/Data/session.json` (browser version only) | Port, process id, per-launch key | `0600`; deleted on exit |
 
 CSV exports go where the admin chooses in the Save dialog.

@@ -23,6 +23,8 @@ def check(name, ok, detail=""):
     if not ok: problems += 1
 
 r, _ = call("operations"); check("catalog over the pipe", r["ok"] and len(r["data"]) == 38, len(r["data"]))
+pro = sorted(o["Id"] for o in r["data"] if o.get("Pro"))
+check("Pro tasks are exactly the troubleshooting and advanced areas", len(pro) == 10 and all(o["Category"] in ("Mail troubleshooting", "Advanced management") for o in r["data"] if o.get("Pro")), pro)
 r, ev = call("run", {"op": "dl-add-members", "dryRun": True, "pairs": [{"user": "bob@contoso.com", "target": "ops@contoso.com"}], "options": {}})
 check("run streams events, then replies", r["ok"] and [e["type"] for e in ev][0] == "start" and ev[-1]["type"] == "done", [e["type"] for e in ev])
 r, _ = call("run", {"op": "nope"}); check("unknown operation refused", not r["ok"], r.get("error"))

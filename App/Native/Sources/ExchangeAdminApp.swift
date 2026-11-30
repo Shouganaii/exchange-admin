@@ -41,6 +41,9 @@ struct ExchangeAdminApp: App {
         .defaultSize(width: 1240, height: 820)
         .commands {
             CommandGroup(replacing: .newItem) { }
+            CommandGroup(after: .appInfo) {
+                Button("Exchange Admin Pro…") { state.showUpgrade = true }
+            }
             CommandMenu("Account") {
                 Button("Sign Out") { Task { await state.signOut() } }
                     .disabled(!state.status.connected)

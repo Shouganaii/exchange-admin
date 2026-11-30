@@ -351,7 +351,7 @@ struct ResultsView: View {
     private var exportMenu: some View {
         Menu {
             Button("Export CSV…") { exportCsv() }
-            Button("Save Excel report") { Task { await saveReport() } }
+            Button(app.hasPro ? "Save Excel report" : "Save Excel report (Pro)") { app.requirePro { Task { await saveReport() } } }
             Button("Copy rows") { copyRows() }
             let pairOps = app.ops.filter(\.isPairs)
             if !pairOps.isEmpty {

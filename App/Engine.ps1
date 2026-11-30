@@ -14,6 +14,8 @@
 #   ReadOnly    $true → reports only, no preview / apply split
 #   Advanced    $true → uncommon task, hidden in the app's sidebar until "Show advanced tasks"
 #   Workbook    'distro' | 'calendar' → "Load from workbook" fills the pairs
+#   Pro         $true → needs Exchange Admin Pro (default: the Mail troubleshooting and
+#               Advanced management areas); the app shows an upgrade card instead of running it
 #   Process     { param($Pairs, $Options, $DryRun) } or { param($Options, $DryRun) }
 #
 # Inside Process, report through Add-OpResult / Write-OpLog / Set-OpProgress.
@@ -24,6 +26,7 @@
 # ────────────────────────────────────────────────────────────────
 
 $script:Operations   = [ordered]@{}
+$script:ProCategories = @("Mail troubleshooting", "Advanced management")
 $script:RunStream    = $null
 $script:RunResults   = $null
 $script:RunCache     = @{}
@@ -35,6 +38,7 @@ function Register-AdminOperation([hashtable]$Op) {
     }
     if (-not $Op.Kind)   { $Op.Kind = "form" }
     if (-not $Op.Fields) { $Op.Fields = @() }
+    if ($null -eq $Op.Pro) { $Op.Pro = $Op.Category -in $script:ProCategories }
     $script:Operations[$Op.Id] = $Op
 }
 

@@ -45,6 +45,45 @@ final class AppState: ObservableObject {
     @Published private(set) var lookupNames: [String: [String: String]] = [:]
     @Published var toast: Toast?
     @Published var historyVersion = 0
+    /// Free, trial or Pro (see License.swift).
+    @Published private(set) var entitlement = LicenseStore.current()
+    @Published var showUpgrade = false
+    var hasPro: Bool { entitlement.hasPro }
+
+    /// True when this task needs Pro and this copy doesn't have it.
+    func isLocked(_ op: OperationDef) -> Bool { op.pro && !hasPro }
+
+    func refreshEntitlement() {
+        let now = LicenseStore.current()
+        if now != entitlement { entitlement = now }
+    }
+
+    func activate(key: String) throws {
+        let info = try LicenseKey.decode(key)
+        guard LicenseKey.isCurrent(info) else {
+            throw NSError(domain: "License", code: 1, userInfo: [NSLocalizedDescriptionKey: "This key ended on \(info.expires). Renew to get a new key."])
+        }
+        try LicenseStore.save(key: key.trimmingCharacters(in: .whitespacesAndNewlines))
+        refreshEntitlement()
+        show("Pro unlocked. Licensed to \(info.name).")
+    }
+
+    func startTrial() {
+        guard entitlement == .free else { return }
+        LicenseStore.startTrial()
+        refreshEntitlement()
+        show("Pro trial started: every tool is unlocked for \(LicenseStore.trialDays) days.")
+    }
+
+    func removeLicense() {
+        LicenseStore.removeKey()
+        refreshEntitlement()
+    }
+
+    /// Runs `action` when Pro is available, otherwise opens the upgrade sheet.
+    func requirePro(_ action: () -> Void) {
+        if hasPro { action() } else { showUpgrade = true }
+    }
 
     /// Tasks pinned to Quick access (kept between launches).
     @Published private(set) var pinned: [String] = UserDefaults.standard.stringArray(forKey: "pinnedTasks")
@@ -136,6 +175,7 @@ final class AppState: ObservableObject {
     }
 
     func refreshStatus() async {
+        refreshEntitlement()
         guard engine == .ready, !running, !signingIn else { return }
         let wasConnected = status.connected
         if let s = try? await backend.request("status") {

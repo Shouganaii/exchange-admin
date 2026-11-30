@@ -1,0 +1,38 @@
+Exchange Admin: Source-Available License
+
+Copyright © 2026 Shouganaii. All rights reserved.
+
+The source code in this repository is published so that people can read it,
+review its security, and evaluate it. It is not open source.
+
+You MAY:
+  • read and review the source code, including for a security or compliance review;
+  • build and run it on your own computer to evaluate it, for up to 30 days.
+
+You MAY NOT, without a separate written license from the copyright holder:
+  • use builds made from this source to manage a Microsoft 365 or Exchange Online
+    organization beyond that 30-day evaluation;
+  • remove, disable or work around the license-key check or the Pro feature limits;
+  • copy, modify, publish, distribute, sublicense or sell this code, or builds of it,
+    in whole or in part;
+  • use this code to create a competing product.
+
+The signed, ready-to-install app is distributed separately under its own End User
+License Agreement (EULA.md). Its Free features may be used at no cost under that
+agreement, and its Pro features need a purchased license key.
+
+Contributions (issues, pull requests) are welcome. By submitting one you agree that
+the copyright holder may use it in this product under any license.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Microsoft, Exchange, Exchange Online and Microsoft 365 are trademarks of the
+Microsoft group of companies. This product is not affiliated with or endorsed by
+Microsoft.
+
+For licensing questions, open an issue at https://github.com/Shouganaii/exchange-admin.
