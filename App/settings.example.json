@@ -1,0 +1,10 @@
+{
+  "IdleSignOutMinutes": 30,
+  "MaxSessionHours": 8,
+  "AllowedTenantIds": [],
+  "AllowedAdmins": [],
+  "ReadOnlyMode": false,
+  "LogRetentionDays": 365,
+  "ReportRetentionDays": 90,
+  "MaxPairsPerRun": 5000
+}

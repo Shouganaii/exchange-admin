@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exchange Admin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5bd3'/%3E%3Cpath d='M8 11h16v11H8z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 11l8 6 8-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Show menu">☰</button>
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">Exchange Admin</span>
+    </a>
+    <div class="topbar-spacer"></div>
+    <div class="conn" id="conn"></div>
+    <button class="icon-btn" id="quitBtn" title="Quit the app (signs out)">⏻</button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Tasks">
+      <div class="search">
+        <input id="opSearch" type="search" placeholder="Find a task…  ⌘K" autocomplete="off" aria-label="Find a task">
+      </div>
+      <a class="nav-item nav-home" href="#/" data-route="home"><span class="ico" data-icon="home"></span>Home</a>
+      <a class="nav-item" href="#/activity" data-route="activity"><span class="ico" data-icon="clock"></span>Activity</a>
+      <div id="opNav"></div>
+    </nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn" id="modalCancel">Cancel</button>
+        <button class="btn primary" id="modalOk">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div id="lookups" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

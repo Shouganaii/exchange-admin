@@ -1,0 +1,36 @@
+{
+  "name": "Daylight",
+  "mode": "light",
+  "style": {
+    "layout": "portal",
+    "radius": 14,
+    "shadow": 45,
+    "glass": true
+  },
+  "colors": {
+    "background": "#F2F4F7",
+    "panel": "#FFFFFF",
+    "panelRaised": "#F7F9FB",
+    "field": "#FFFFFF",
+    "border": "#DCE1E7",
+    "text": "#1F2933",
+    "textDim": "#52606D",
+    "textFaint": "#8A96A3",
+    "accent": "#2F6FB0",
+    "accent2": "#6B5FB5",
+    "onAccent": "#FFFFFF",
+    "success": "#2F855A",
+    "warning": "#9C6410",
+    "danger": "#C0392B"
+  },
+  "motion": {
+    "backdropGlow": true,
+    "grid": true,
+    "scanLine": true,
+    "pulse": true,
+    "hoverEffects": true,
+    "pageTransitions": true,
+    "glow": 25,
+    "speed": 100
+  }
+}

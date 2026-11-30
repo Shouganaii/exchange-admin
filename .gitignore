@@ -1,0 +1,22 @@
+# Real tenant data never goes into the repository.
+# The workbooks are created blank on first run by the Reset*Workbook.ps1 scripts.
+*.xlsx
+*.xls
+*.csv
+~$*
+**/Backups/
+App/settings.json
+*.log
+*.jsonl
+
+# Build output (release downloads are attached to GitHub Releases instead)
+dist/
+Exchange Admin.app/
+App/Native/.build/
+*.dmg
+
+# Personal notes and retired scripts
+_Archive/
+
+# macOS
+.DS_Store
