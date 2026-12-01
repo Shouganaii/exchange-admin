@@ -29,6 +29,18 @@ struct ContentView: View {
     // MARK: Sidebar
 
     private var sidebar: some View {
+        Group {
+            if SidebarSnapshot.active { snapshotSidebar } else { sidebarList }
+        }
+        .scrollContentBackground(.hidden)
+        .background(sidebarBackground)
+        .searchable(text: $search, placement: .sidebar, prompt: "Find any task")
+        .safeAreaInset(edge: .top) { brand }
+        .safeAreaInset(edge: .bottom) { advancedToggle }
+        .tint(Theme.primary)
+    }
+
+    private var sidebarList: some View {
         let searching = !search.isEmpty
         return List(selection: $app.selection) {
             Section {
@@ -61,12 +73,47 @@ struct ContentView: View {
             }
         }
         .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
-        .background(Theme.base.opacity(0.55))
-        .searchable(text: $search, placement: .sidebar, prompt: "Find any task")
-        .safeAreaInset(edge: .top) { brand }
-        .safeAreaInset(edge: .bottom) { advancedToggle }
-        .tint(Theme.primary)
+    }
+
+    /// Test snapshots only: the same rows drawn without the native list, which the
+    /// snapshot can't capture. The app itself always uses `sidebarList`.
+    private var snapshotSidebar: some View {
+        // An overlay doesn't change the layout's size, so the long list can't stretch the window.
+        Color.clear.overlay(alignment: .top) {
+            VStack(alignment: .leading, spacing: 1) {
+                snapRow(.home) { navRow("Home", "house", .home) }
+                snapRow(.activity) { navRow("Activity", "waveform.path.ecg", .activity) }
+                sectionHeader("Quick access", icon: "pin.fill").padding(.top, 14).padding(.bottom, 4).padding(.horizontal, 8)
+                ForEach(app.pinnedOps) { op in snapRow(.op(op.id)) { opRow(op) } }
+                ForEach(app.categories(filter: search, includeAdvanced: app.showAdvanced), id: \.0) { cat, ops in
+                    HStack(spacing: 6) {
+                        Circle().fill(Theme.hue(cat)).frame(width: 6, height: 6)
+                        sectionHeader(cat, icon: nil)
+                    }
+                    .padding(.top, 14).padding(.bottom, 4).padding(.horizontal, 8)
+                    ForEach(ops) { op in snapRow(.op(op.id)) { opRow(op) } }
+                }
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+        }
+        .clipped()
+    }
+
+    private func snapRow<C: View>(_ item: SidebarItem, @ViewBuilder _ content: () -> C) -> some View {
+        content()
+            .font(.system(size: 13))
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(app.selection == item ? Theme.primary.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+
+    /// Translucent over the window's sidebar material. Test snapshots (which can't draw that
+    /// material) use the solid theme colour instead.
+    private var sidebarBackground: Color {
+        #if XA_TESTING
+        if ProcessInfo.processInfo.environment["XA_SNAPS"] != nil { return Theme.base }
+        #endif
+        return Theme.base.opacity(0.55)
     }
 
     private var brand: some View {
@@ -166,6 +213,18 @@ struct ContentView: View {
             }
         }
     }
+}
+
+/// Test snapshots can't capture the native vibrant sidebar list (it comes out blank or black),
+/// so snapshot runs draw the sidebar with plain SwiftUI instead.
+private enum SidebarSnapshot {
+    static let active: Bool = {
+        #if XA_TESTING
+        return ProcessInfo.processInfo.environment["XA_SNAPS"] != nil
+        #else
+        return false
+        #endif
+    }()
 }
 
 struct ConnectionControl: View {

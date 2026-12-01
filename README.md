@@ -1,6 +1,30 @@
 # Exchange Admin
 
-**Created by [Shouganaii](https://github.com/Shouganaii).** Download the app from [Releases](https://github.com/Shouganaii/exchange-admin/releases) · How it's built: **[PROJECT.md](PROJECT.md)** · Security review: **[App/SECURITY.md](App/SECURITY.md)** · [Pricing](#pricing) · [License](LICENSE)
+<p align="center"><img src="docs/hero.png" alt="Exchange Admin: Exchange Online admin, without the PowerShell" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/Shouganaii/exchange-admin/releases/latest"><b>⬇ Download for Mac</b></a> ·
+  <a href="#pricing">Pricing</a> ·
+  <a href="PROJECT.md">How it's built</a> ·
+  <a href="App/SECURITY.md">Security review</a> ·
+  <a href="LICENSE">License</a>
+</p>
+
+<p align="center"><b>Created by <a href="https://github.com/Shouganaii">Shouganaii</a>.</b> Free for everyday tasks · Pro from $49/year · macOS 13+</p>
+
+## See it in action
+
+<p align="center"><img src="docs/tour.gif" alt="A tour of Exchange Admin: home, bulk add, preview, import, message trace, compromised account check and Pro" width="100%"></p>
+
+| | |
+|---|---|
+| <img src="docs/screenshots/03-preview.png" alt="Preview of a bulk add"><br>**Preview before you apply.** Every change is shown first; nothing happens until you confirm. | <img src="docs/screenshots/02-bulk-form.png" alt="Pasting addresses"><br>**Paste anything.** Outlook To: lines and Excel columns become clean, de-duplicated lists. |
+| <img src="docs/screenshots/07-compromise-check.png" alt="Compromised account check"><br>**Compromised account check.** Forwarding, hidden rules, new devices and audit events, with fixes. | <img src="docs/screenshots/06-message-trace.png" alt="Message trace"><br>**Message trace.** Find out where an email went and why. |
+| <img src="docs/screenshots/01-home.png" alt="Home screen"><br>**38 guided tasks** in one window, with a ⌘K jump bar and pinned favourites. | <img src="docs/screenshots/09-import.png" alt="Spreadsheet import"><br>**Import from any spreadsheet.** Columns are matched for you. |
+
+<sub>Screenshots use a built-in demo tenant (Contoso); no real organization's data is shown.</sub>
+
+## About
 
 A native Mac app for everyday Exchange Online admin work: distribution groups, Microsoft 365 groups, mailbox access, calendars, shared mailboxes, contacts and offboarding. It runs entirely on your Mac in its own window, with no web server or browser tab, and signs in with your normal Microsoft admin account (MFA included).
 
