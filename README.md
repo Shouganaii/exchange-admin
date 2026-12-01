@@ -14,6 +14,9 @@
 
 ## See it in action
 
+<p align="center"><a href="docs/promo.mp4"><img src="docs/promo-poster.jpg" alt="Watch the 30-second Exchange Admin tour (video)" width="100%"></a></p>
+<p align="center"><sub>▶ <a href="docs/promo.mp4">Watch the 30-second tour</a> (with sound) · <a href="https://github.com/Shouganaii/exchange-admin/releases/download/v3.1/Exchange-Admin-promo.mp4">Download in 1080p</a></sub></p>
+
 <p align="center"><img src="docs/tour.gif" alt="A tour of Exchange Admin: home, bulk add, preview, import, message trace, compromised account check and Pro" width="100%"></p>
 
 | | |
