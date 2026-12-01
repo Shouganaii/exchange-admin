@@ -14,6 +14,10 @@
 
 ## See it in action
 
+
+https://github.com/user-attachments/assets/2b07fad5-1318-4fdc-934d-70801267bf0c
+
+
 <p align="center"><a href="https://github.com/Shouganaii/exchange-admin/raw/main/docs/promo.mp4"><img src="docs/promo-poster.jpg" alt="The 30-second Exchange Admin tour (video)" width="100%"></a></p>
 <p align="center"><sub>▶ The 30-second tour, with sound: <a href="https://github.com/Shouganaii/exchange-admin/raw/main/docs/promo.mp4">download 720p (8 MB)</a> · <a href="https://github.com/Shouganaii/exchange-admin/releases/download/v3.1/Exchange-Admin-promo.mp4">download 1080p (28 MB)</a></sub></p>
 
