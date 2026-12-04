@@ -44,20 +44,17 @@ jobs:
           export XA_MODULES="$(cygpath -m "$PWD/Windows/Payload/Modules")"
           bash App/Tests/run-tests.sh
 
-      - name: Diagnose -File mode
+      - name: The exe's -File mode runs only the app's own scripts
         shell: pwsh
-        continue-on-error: true
         run: |
           $exe = (Resolve-Path dist/windows-test/ExchangeAdmin-Test.exe).Path
-          & $exe -NoLogo -File "$PWD/nothing.ps1" 2>&1 | Out-Host; "outside-payload exit=$LASTEXITCODE"
-          $script = Get-ChildItem "$env:TEMP\.net" -Recurse -Filter ResetDistroWorkbook.ps1 -ErrorAction SilentlyContinue | Select-Object -First 1
-          "payload script: $($script.FullName)"
-          $out = & $exe -NoLogo -NoProfile -NonInteractive -File $script.FullName -Force -WorkbookPath "$env:RUNNER_TEMP\diag.xlsx" 2>&1
-          "inside exit=$LASTEXITCODE lines=$(@($out).Count)"; $out | Select-Object -Last 30
-          Test-Path "$env:RUNNER_TEMP\diag.xlsx"
-          $p = Start-Process $exe -ArgumentList @("-File", "`"$($script.FullName)`"", "-Force", "-WorkbookPath", "`"$env:RUNNER_TEMP\diag2.xlsx`"") -Wait -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP\o.txt" -RedirectStandardError "$env:RUNNER_TEMP\e.txt"
-          "start-process exit=$($p.ExitCode)"; Get-Content "$env:RUNNER_TEMP\o.txt" -Tail 10; Get-Content "$env:RUNNER_TEMP\e.txt" -Tail 30
-          Get-Content "$env:LOCALAPPDATA\Exchange Admin\Logs\engine.log" -Tail 30 -ErrorAction SilentlyContinue
+          Set-Content "$env:RUNNER_TEMP/evil.ps1" "New-Item '$env:RUNNER_TEMP/pwned.txt'"
+          & $exe -NoLogo -File "$env:RUNNER_TEMP/evil.ps1" 2>&1 | Out-Host
+          if ($LASTEXITCODE -ne 64 -or (Test-Path "$env:RUNNER_TEMP/pwned.txt")) { throw "a script outside the app was not refused" }
+          $script = Get-ChildItem "$env:TEMP\.net" -Recurse -Filter ResetDistroWorkbook.ps1 | Select-Object -First 1
+          & $exe -NoLogo -NoProfile -NonInteractive -File $script.FullName -Force -WorkbookPath "$env:RUNNER_TEMP/check.xlsx" 2>&1 | Select-Object -Last 3 | Out-Host
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$env:RUNNER_TEMP/check.xlsx")) { throw "the app's own reset script failed (exit $LASTEXITCODE)" }
+          Write-Host "refused outside script; ran the app's own script"
 
       - name: Pipe tests against the engine inside the exe
         shell: pwsh

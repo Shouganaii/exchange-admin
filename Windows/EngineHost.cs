@@ -38,10 +38,12 @@ internal static class EngineHost
         var log = new StreamWriter(Console.OpenStandardError(), Utf8) { AutoFlush = true };
         if (fileIndex + 1 >= args.Length) { log.WriteLine("-File needs a script path"); return 64; }
 
-        var path = Path.GetFullPath(args[fileIndex + 1]);
-        if (!path.StartsWith(Paths.Payload + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+        // Compare long-form paths: %TEMP% can be spelled with 8.3 short names (RUNNER~1) in one place and not another
+        var path = LongPath(Path.GetFullPath(args[fileIndex + 1]));
+        var payload = LongPath(Paths.Payload).TrimEnd(Path.DirectorySeparatorChar);
+        if (!path.StartsWith(payload + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
         {
-            log.WriteLine($"Refusing to run a script outside the app: {path}");
+            log.WriteLine($"Refusing to run a script outside the app: {path} (app files: {payload})");
             return 64;
         }
 
@@ -109,4 +111,14 @@ internal static class EngineHost
     }
 
     private static string Q(string s) => "'" + s.Replace("'", "''") + "'";
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint size);
+
+    private static string LongPath(string p)
+    {
+        var sb = new StringBuilder(32768);
+        uint n = GetLongPathName(p, sb, (uint)sb.Capacity);
+        return n > 0 && n < sb.Capacity ? sb.ToString() : p;
+    }
 }
