@@ -20,3 +20,7 @@ _Archive/
 
 # macOS
 .DS_Store
+Windows/Payload/
+Windows/bin/
+Windows/obj/
+Windows/manifest.sha256

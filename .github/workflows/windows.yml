@@ -1,0 +1,95 @@
+# Builds Exchange Admin for Windows on a real Windows machine and tests it:
+#   1. the engine test suite (PowerShell 7 + the fake tenant)
+#   2. the same pipe tests against the engine hosted inside ExchangeAdmin.exe
+#   3. a scripted run of the app window, saving screenshots
+# Artifacts: ExchangeAdmin.exe (release build), the screenshots and the logs.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    paths: ["App/**", "Shared/**", "DistributionList/*.ps1", "SharedCalendar/*.ps1", "Windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build the test exe
+        shell: pwsh
+        run: ./Windows/build.ps1 -Test -Out dist/windows-test
+
+      - name: Build the release exe
+        shell: pwsh
+        run: ./Windows/build.ps1 -SkipModules -Out dist/windows
+
+      - name: Engine tests (PowerShell 7)
+        shell: bash
+        env:
+          PYTHON: python
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
+        run: |
+          export TMPDIR="$(cygpath -m "$RUNNER_TEMP")"
+          export XA_MODULES="$(cygpath -m "$PWD/Windows/Payload/Modules")"
+          bash App/Tests/run-tests.sh
+
+      - name: Pipe tests against the engine inside the exe
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
+        run: |
+          $env:XA_MODULES = (Resolve-Path Windows/Payload/Modules).Path
+          $t = Join-Path $env:RUNNER_TEMP "exe-host"
+          New-Item -ItemType Directory -Force "$t/ws/DistributionList", "$t/ws/SharedCalendar", "$t/data" | Out-Null
+          pwsh -NoProfile -File DistributionList/ResetDistroWorkbook.ps1 -Force -WorkbookPath "$t/ws/DistributionList/users_distro.xlsx" | Out-Null
+          pwsh -NoProfile -File SharedCalendar/ResetCalendarWorkbook.ps1 -Force -WorkbookPath "$t/ws/SharedCalendar/users_calendar.xlsx" | Out-Null
+          $env:XA_ENGINE_EXE = (Resolve-Path dist/windows-test/ExchangeAdmin-Test.exe).Path
+          python App/Tests/host_tests.py "$t/data" "$t/ws"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run the app window and take screenshots
+        shell: pwsh
+        run: |
+          $t = Join-Path $env:RUNNER_TEMP "ui"
+          New-Item -ItemType Directory -Force "$t/snaps", "$t/data", "$t/ws" | Out-Null
+          $env:XA_STUB = (Resolve-Path App/Tests/StubExchange.ps1).Path
+          $env:XA_DATA = "$t/data"; $env:XA_WORKSPACE = "$t/ws"
+          $env:XA_SNAPS = "$t/snaps"; $env:XA_SCRIPT = (Resolve-Path Windows/Tests/ui-steps.json).Path
+          $p = Start-Process dist/windows-test/ExchangeAdmin-Test.exe -PassThru
+          if (-not $p.WaitForExit(300000)) { $p.Kill($true); Write-Host "::warning::the UI run timed out" }
+          Get-ChildItem "$t/snaps"
+          Get-Content "$t/snaps/driver.log" -ErrorAction SilentlyContinue
+          Copy-Item "$t/data/Logs/engine.log" "$t/snaps/" -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force dist/ui-snaps | Out-Null
+          Copy-Item "$t/snaps/*" dist/ui-snaps/
+
+      - name: Check the integrity manifest covers the payload
+        shell: pwsh
+        run: |
+          $m = Get-Content Windows/manifest.sha256
+          if ($m.Count -lt 50) { throw "manifest too small: $($m.Count)" }
+          Write-Host "manifest lists $($m.Count) files"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExchangeAdmin-windows
+          path: dist/windows/ExchangeAdmin.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: dist/ui-snaps/

@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Exchange Admin for Windows: one self-contained ExchangeAdmin.exe, nothing to install.
+    It carries .NET, PowerShell (hosted in-process through the PowerShell SDK), the
+    ExchangeOnlineManagement and ImportExcel modules, the engine scripts and the interface.
+    Build with Windows/build.ps1, which stages Payload\ and the integrity manifest first.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ExchangeAdmin</AssemblyName>
+    <RootNamespace>ExchangeAdmin</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+
+    <Product>Exchange Admin</Product>
+    <Version>3.2.0</Version>
+    <Company>Shouganaii</Company>
+    <Authors>Shouganaii</Authors>
+    <Copyright>© 2026 Shouganaii. All rights reserved.</Copyright>
+    <Description>Exchange Online admin, without the PowerShell.</Description>
+
+    <!-- One file that runs on its own -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);IL3000;IL3002;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <!-- Test build only: can load the fake tenant and drive the window for screenshots. Never distribute. -->
+  <PropertyGroup Condition="'$(XaTesting)' == 'true'">
+    <DefineConstants>$(DefineConstants);XA_TESTING</DefineConstants>
+    <AssemblyName>ExchangeAdmin-Test</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.4.6" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Engine scripts, interface and modules, staged by build.ps1 -->
+    <Content Include="Payload\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- SHA-256 of every Payload file, checked at every launch -->
+    <EmbeddedResource Include="manifest.sha256" Condition="Exists('manifest.sha256')" LogicalName="manifest.sha256" />
+  </ItemGroup>
+
+</Project>

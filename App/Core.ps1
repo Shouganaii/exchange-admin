@@ -52,9 +52,20 @@ $script:SignedOutReason = $null
 $script:StopServer      = $false
 
 # Owner-only permissions for anything that holds directory data or a session key
+# (macOS/Linux: chmod. Windows: an access list for the current user only, inheritance removed.)
 function Protect-Path([string]$Path, [string]$Mode) {
-    if (-not ($IsMacOS -or $IsLinux)) { return }
-    & chmod $Mode $Path 2>$null
+    if ($IsMacOS -or $IsLinux) { & chmod $Mode $Path 2>$null; return }
+    if (-not $IsWindows -or -not (Test-Path -LiteralPath $Path)) { return }
+    try {
+        $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+        $isDir = Test-Path -LiteralPath $Path -PathType Container
+        $acl = if ($isDir) { [System.Security.AccessControl.DirectorySecurity]::new() } else { [System.Security.AccessControl.FileSecurity]::new() }
+        $acl.SetAccessRuleProtection($true, $false)
+        $inherit = if ($isDir) { "ContainerInherit, ObjectInherit" } else { "None" }
+        $acl.AddAccessRule([System.Security.AccessControl.FileSystemAccessRule]::new($me, "FullControl", $inherit, "None", "Allow"))
+        if ($isDir) { [System.IO.FileSystemAclExtensions]::SetAccessControl([System.IO.DirectoryInfo]::new($Path), $acl) }
+        else { [System.IO.FileSystemAclExtensions]::SetAccessControl([System.IO.FileInfo]::new($Path), $acl) }
+    } catch { Write-Host "⚠️  Couldn't restrict access to $($Path): $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 Protect-Path $DataRoot "700"
 Protect-Path $Reports "700"
@@ -126,6 +137,9 @@ function Connect-AppSession([string]$Upn) {
     Write-Host "`n🔐 Signing in to Exchange Online (finish in the Microsoft sign-in window)..." -ForegroundColor Cyan
     $params = @{ ShowBanner = $false; ErrorAction = "Stop" }
     if ($Upn) { $params.UserPrincipalName = $Upn }
+    # Windows: the hidden engine has no console window for the Web Account Manager prompt,
+    # so sign in through the default browser, as on macOS
+    if ($IsWindows -and (Get-Command Connect-ExchangeOnline).Parameters.ContainsKey("DisableWAM")) { $params.DisableWAM = $true }
     Connect-ExchangeOnline @params
     $conn = Get-ExchangeConnection
 

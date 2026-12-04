@@ -24,7 +24,7 @@ param(
 )
 
 $Utf8 = [System.Text.UTF8Encoding]::new($false)
-[Console]::OutputEncoding = $Utf8
+try { [Console]::OutputEncoding = $Utf8 } catch { }   # no console to set when hosted inside the Windows app
 $Marker = "$([char]0x1E)XA:"
 
 . (Join-Path $PSScriptRoot "Core.ps1")

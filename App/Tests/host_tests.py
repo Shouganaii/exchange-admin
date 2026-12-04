@@ -3,8 +3,11 @@
 import json, subprocess, sys
 MARK = "\x1eXA:"
 data_dir, workspace = sys.argv[1], sys.argv[2]   # workspace holds throwaway copies of the workbooks
-p = subprocess.Popen(["pwsh", "-NoProfile", "-Command", f". ./App/Tests/StubExchange.ps1; & ./App/Host.ps1 -DataPath '{data_dir}' -WorkspaceRoot '{workspace}'"],
-                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+import os
+engine_exe = os.environ.get("XA_ENGINE_EXE")   # Windows CI: the test build of ExchangeAdmin.exe hosts the engine itself
+cmd = ([engine_exe, "--engine", "--data", data_dir, "--workspace", workspace, "--stub", os.path.abspath("App/Tests/StubExchange.ps1")] if engine_exe else
+       ["pwsh", "-NoProfile", "-Command", f". ./App/Tests/StubExchange.ps1; & ./App/Host.ps1 -DataPath '{data_dir}' -WorkspaceRoot '{workspace}'"])
+p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8")
 n = 0
 def call(cmd, args=None, raw=None):
     global n; n += 1
