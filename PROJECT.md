@@ -58,6 +58,7 @@ flowchart LR
 - **One definition per task.** Each task is a `Register-AdminOperation @{…}` block: its fields, preview/apply logic, danger rules, result columns and guide text. The Swift UI renders forms, results tables and help panels from that metadata, so adding a task is a PowerShell-only change.
 - **Private pipe protocol.** The app starts the engine as a child process and talks to it over the child's own stdin/stdout, so no port is opened. Requests are one JSON object per line. Replies and progress events are prefixed with a record-separator marker (`␞XA:`) so stray console output can never be read as a reply. When the app quits or crashes, the pipe closes and the engine signs out of Exchange.
 - **Tamper-sealed bundle.** The engine scripts and the security policy (`settings.json`) are copied inside the signed app. On launch the app checks its own code signature and refuses to start if anything has changed.
+- **Windows app.** `Windows/` is a C# WebView2 shell that hosts PowerShell in-process (PowerShell SDK) and runs the same engine scripts over the same pipe protocol. It ships as one self-contained `ExchangeAdmin.exe`: no installer, nothing to install, and an integrity manifest checked at every launch. The interface is the shared web UI in `App/ui`, styled to match the Mac app.
 - **Portable build.** `portable.sh` seals PowerShell 7 and the two modules inside the bundle as well, so one copy runs from a flash drive on any Apple silicon Mac with nothing installed. The bundled PowerShell keeps Microsoft's own signature.
 
 ## Security design

@@ -80,9 +80,26 @@ To see which roles grant a cmdlet: `Get-ManagementRole -Cmdlet Add-MailboxPermis
 | Malformed or oversized input | The engine accepts one JSON request per line (5 MB cap), answers parse errors as errors, and keeps running. |
 | Cross-site scripting | Not applicable: there is no web content. Directory data is shown with native SwiftUI text views, which never interpret markup. |
 
+## 3a. Windows app (`Windows/`, `ExchangeAdmin.exe`)
+
+The Windows app is a single self-contained `ExchangeAdmin.exe`. It installs nothing, and it doesn't need PowerShell or .NET on the PC.
+
+| Threat | Control |
+|---|---|
+| Access from the network or other machines | **No listening socket**, as on the Mac. The window starts `ExchangeAdmin.exe --engine` as a hidden child process. That process hosts PowerShell in-process through the PowerShell SDK, and the two talk over the child's anonymous stdin/stdout pipes. |
+| Other apps or web pages sending commands | The interface runs in WebView2 from the app's own files through a virtual host name (`app.exchange-admin.example`), and nothing is served over the network. Messages are accepted only from that origin. The window forwards only an allowlist of engine commands and answers the license commands itself; anything else is refused before it reaches the engine. |
+| Navigation and new windows | Navigation to any other origin is cancelled, new windows are blocked, and permission requests (camera, location and so on) are denied. Dev tools, context menus, browser shortcuts, autofill and password saving are off. |
+| Content injection | The page carries the same Content-Security-Policy as the browser version, as a `<meta>` tag (`default-src 'none'; script-src 'self'; style-src 'self'; …`). All DOM is built with `textContent`/`createElement`. |
+| Tampering with the app's files | The exe unpacks its payload (engine scripts, interface, modules) into the per-user .NET single-file folder. `build.ps1` records the SHA-256 of every payload file, and that manifest is compiled into the exe. At every launch each file must match, and any added code file (`.ps1`, `.psm1`, `.psd1`, `.dll`, `.js` and so on) is refused. A tampered copy won't start. The exe itself should be Authenticode-signed for distribution (see section 8). |
+| Running arbitrary scripts through the exe | The engine re-launches the exe as `ExchangeAdmin.exe -File script.ps1` for workbook resets. That mode runs only scripts inside the app's verified payload. |
+| Engine left running | Closing the window closes the pipe, and the engine signs out of Exchange Online and exits (it is killed after 8 seconds if needed). |
+| Data at rest | `%LOCALAPPDATA%\Exchange Admin` holds the activity log, reports, license and WebView2 profile. The folders that hold directory data, and the license and trial files, get an access list for the current user only, with inheritance removed (the Windows equivalent of the Mac's `0700`/`0600`). Workbooks are in `Documents\Exchange Admin`. |
+| Sign-in | Microsoft's own sign-in page opens in the default browser, as on the Mac. Web Account Manager isn't used because the hidden engine has no console window to parent it. MFA and Conditional Access apply. |
+| Test hooks | The fake-tenant loader and the UI test driver are compiled only into `ExchangeAdmin-Test.exe` (`-Test` builds). The release exe doesn't contain them. |
+
 ## 3b. Browser version only (`App/Server.ps1`)
 
-Use the native app on Macs. If the browser version is used (Windows, or troubleshooting via `Exchange Admin (browser).command`), these additional controls apply:
+Use the native app on Macs and the Windows app on PCs. If the browser version is used (for troubleshooting via `Exchange Admin (browser).command`), these additional controls apply:
 
 | Threat | Control |
 |---|---|
@@ -149,6 +166,7 @@ Recommend pinning module versions in your deployment (e.g. `Install-Module Excha
 | Risk | Recommendation |
 |---|---|
 | The default build is **ad-hoc signed**. The tamper check then catches accidental or naive edits, but someone with write access could rebuild and re-sign it. macOS doesn't verify ad-hoc apps against a publisher. | Sign with your organization's Developer ID (`App/Native/build.sh --sign "Developer ID Application: …"`), notarize it, and deploy through MDM (Jamf/Intune) to `/Applications`, owned by root and read-only to admins. Then the signature, and the policy sealed inside it, can't be changed by the user. |
+| The Windows exe is **unsigned** by default. Windows SmartScreen warns on first run. Someone could rebuild a modified exe with a matching manifest. | Sign `ExchangeAdmin.exe` with your organization's code-signing certificate (or Azure Trusted Signing) and deploy it through Intune or a read-only share. Publish its SHA-256, which `build.ps1` prints. |
 | The source folder (`App/`, `Shared/`) is editable by whoever has it. | Keep the source in your repository with change review; distribute only the signed app. |
 | A malicious process running as the same user can still act as that user (e.g. drive the UI). | Same-user processes are already inside the trust boundary on macOS; keep admin work on dedicated or privileged-access devices. |
 | Bulk changes can affect many objects. | Use previews, `MaxPairsPerRun`, read-only mode for non-change staff, and PIM for the admin role. |

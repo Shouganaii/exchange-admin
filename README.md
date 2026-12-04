@@ -3,14 +3,14 @@
 <p align="center"><img src="docs/hero.png" alt="Exchange Admin: Exchange Online admin, without the PowerShell" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/Shouganaii/exchange-admin/releases/latest"><b>⬇ Download for Mac</b></a> ·
+  <a href="https://github.com/Shouganaii/exchange-admin/releases/latest"><b>⬇ Download for Mac or Windows</b></a> ·
   <a href="#pricing">Pricing</a> ·
   <a href="PROJECT.md">How it's built</a> ·
   <a href="App/SECURITY.md">Security review</a> ·
   <a href="LICENSE">License</a>
 </p>
 
-<p align="center"><b>Created by <a href="https://github.com/Shouganaii">Shouganaii</a>.</b> Free for everyday tasks · Pro from $49/year · macOS 13+</p>
+<p align="center"><b>Created by <a href="https://github.com/Shouganaii">Shouganaii</a>.</b> Free for everyday tasks · Pro from $49/year · macOS 13+ and Windows 10/11</p>
 
 ## See it in action
 
@@ -30,7 +30,7 @@ https://github.com/user-attachments/assets/2b07fad5-1318-4fdc-934d-70801267bf0c
 
 ## About
 
-A native Mac app for everyday Exchange Online admin work: distribution groups, Microsoft 365 groups, mailbox access, calendars, shared mailboxes, contacts and offboarding. It runs entirely on your Mac in its own window, with no web server or browser tab, and signs in with your normal Microsoft admin account (MFA included).
+A native app for Mac and Windows for everyday Exchange Online admin work: distribution groups, Microsoft 365 groups, mailbox access, calendars, shared mailboxes, contacts and offboarding. It runs entirely on your computer in its own window, with no web server or browser tab, and signs in with your normal Microsoft admin account (MFA included).
 
 ## Quick start
 
@@ -132,6 +132,19 @@ Each task area also has its own colour (icons, page banners, sidebar), set in `T
 
 Edit it, then run `App/Native/build.sh` (or `Setup.command`) to rebuild. Missing or invalid files fall back to the built-in "Calm slate" theme.
 
+## Windows
+
+**Download `ExchangeAdmin.exe`** from [Releases](https://github.com/Shouganaii/exchange-admin/releases/latest) and double-click it. It's **one file with nothing to install**: run it from the Desktop, Downloads or a USB stick. It carries its own PowerShell, the Exchange and Excel modules, and the same engine and 38 tools as the Mac app.
+
+- **Needs:** Windows 10 or 11 (64-bit) with the Microsoft Edge WebView2 Runtime, which is built into Windows 11 and most Windows 10 PCs. If it's missing, the app offers Microsoft's download page.
+- **Data:** the activity log, reports and license go in `%LOCALAPPDATA%\Exchange Admin`, and the workbooks in `Documents\Exchange Admin`. The exe never writes next to itself.
+- **First launch** takes a few extra seconds while it unpacks its files. Later launches are quicker.
+- **Safety:** no network port (the window talks to its engine over private pipes), and a tamper check on every launch. Sign-in uses Microsoft's page in your browser. See [SECURITY.md → Windows app](App/SECURITY.md).
+- **License keys** work on both Mac and Windows.
+- **"Windows protected your PC":** until the exe is code-signed, SmartScreen shows this on first run. Click **More info → Run anyway**. For wider rollout, sign it with a code-signing certificate.
+- **Building it:** on Windows with the .NET 8 SDK and PowerShell 7, run `pwsh Windows/build.ps1`. GitHub Actions builds and tests it on every push (engine tests, pipe tests against the exe, and a scripted run of the window with screenshots).
+- **Not in the Windows version yet:** the guided spreadsheet import wizard. Paste rows from Excel, or load from the workbook, instead.
+
 ## Taking it to another Mac (portable copy)
 
 `App/Native/portable.sh` builds **`dist/Exchange Admin Portable/`**: the app with PowerShell 7 and the ExchangeOnlineManagement and ImportExcel modules sealed inside it (about 290 MB). It runs on any Apple silicon Mac with macOS 13 or later, with nothing installed, straight from a flash drive or copied anywhere.
@@ -158,10 +171,11 @@ ExchangeAdminScripts/
 │   ├── Core.ps1                  sign-in, session policy, audit log, commands (shared)
 │   ├── Engine.ps1                operation framework
 │   ├── Operations/*.ps1          the 38 tasks, one file per area (add new tasks here)
-│   ├── Server.ps1 · ui/          browser version (Windows / fallback)
+│   ├── Server.ps1 · ui/          shared interface (also used by the Windows app) + browser version
 │   ├── settings.example.json     security policy template
 │   ├── SECURITY.md               security overview for infosec
 │   └── Tests/run-tests.sh        automated tests against a fake tenant
+├── Windows/                      the Windows app: C# WebView2 shell + build.ps1 → ExchangeAdmin.exe
 ├── Shared/ExchangeAdmin.psm1     shared helpers (Excel, reports)
 ├── DistributionList/ · SharedCalendar/   the original scripts (the Excel workbooks are created blank on first run)
 ├── ExportDistributionListMembers/
@@ -176,7 +190,7 @@ Add a `Register-AdminOperation @{ ... }` block to a file in `App/Operations/` (a
 
 ## Requirements
 
-- macOS 13+ and the Xcode command line tools to build the app (`xcode-select --install`). Windows: use the browser version, `pwsh App/Server.ps1`
+- macOS 13+ and the Xcode command line tools to build the Mac app (`xcode-select --install`). Windows 10/11: the self-contained `ExchangeAdmin.exe` (see **Windows** above)
 - PowerShell 7 and the `ExchangeOnlineManagement` + `ImportExcel` modules (Setup installs them)
 - An Exchange admin role such as **Recipient Management** (see SECURITY.md for a least-privilege list)
 

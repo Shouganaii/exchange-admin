@@ -57,7 +57,9 @@ internal static class EngineHost
             }
             else script.Append(' ').Append(Q(a));
         }
-        script.Append("; if (-not $?) { exit 1 }");
+        // Like pwsh -File: the exit code is the script's own `exit N` ($LASTEXITCODE), or 1 if it threw
+        script.Append("; $global:__xaExit = $LASTEXITCODE");
+        log.WriteLine($"[-File] {path}");
         return Run(script.ToString(), log, echoOutput: true);
     }
 
@@ -85,7 +87,10 @@ internal static class EngineHost
             var output = new PSDataCollection<PSObject>();
             if (echoOutput) output.DataAdded += (s, e) => Console.Out.WriteLine(((PSDataCollection<PSObject>)s!)[e.Index]);
             ps.Invoke(null, output);
-            if (ps.HadErrors && echoOutput) exit = 1;
+            if (echoOutput && runspace.SessionStateProxy.GetVariable("__xaExit") is { } code)
+            {
+                try { exit = Convert.ToInt32(code); } catch { exit = 0; }
+            }
         }
         catch (Exception ex)
         {
