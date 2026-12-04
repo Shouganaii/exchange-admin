@@ -67,6 +67,21 @@ function Protect-Path([string]$Path, [string]$Mode) {
         else { [System.IO.FileSystemAclExtensions]::SetAccessControl([System.IO.FileInfo]::new($Path), $acl) }
     } catch { Write-Host "⚠️  Couldn't restrict access to $($Path): $($_.Exception.Message)" -ForegroundColor Yellow }
 }
+# Runs one of the app's own scripts (workbook reset/import) in a separate PowerShell process and
+# waits for it. Start-Process -Wait also waits when "PowerShell" is the Windows app's own exe, a
+# windowed program that the & operator wouldn't wait for. Returns @{ ExitCode; Output }.
+function Invoke-SealedScript([string]$Script, [string[]]$Arguments) {
+    $exe = (Get-Process -Id $PID).Path
+    $out = Join-Path ([IO.Path]::GetTempPath()) ("xa-run-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $argList = @("-NoLogo", "-NoProfile", "-NonInteractive", "-File", $Script) + @($Arguments) | ForEach-Object { '"' + ("$_" -replace '"', '\"') + '"' }
+        $p = Microsoft.PowerShell.Management\Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$out.o" -RedirectStandardError "$out.e"
+        return @{ ExitCode = $p.ExitCode; Output = @(Get-Content -LiteralPath "$out.o", "$out.e" -ErrorAction SilentlyContinue) }
+    } finally {
+        Remove-Item -LiteralPath "$out.o", "$out.e" -Force -ErrorAction SilentlyContinue
+    }
+}
+
 Protect-Path $DataRoot "700"
 Protect-Path $Reports "700"
 Protect-Path $Logs "700"
@@ -332,9 +347,8 @@ function Clear-AppWorkbook([string]$Source) {
     if (Test-WorkbookOpen $path) { throw (New-AppError 409 "$($info.File) is open in Excel. Save and close it there, then try again.") }
     $rows = @(Import-AdminSheet -Path $path -WorksheetName "Users").Count
     $reset = Join-Path $RepoRoot $info.Area $info.Script
-    $pwsh = (Get-Process -Id $PID).Path
-    $output = & $pwsh -NoLogo -NoProfile -NonInteractive -File $reset -Force -WorkbookPath $path 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "Couldn't clear $($info.File): $(($output | Select-Object -Last 2) -join ' ')" }
+    $run = Invoke-SealedScript $reset @("-Force", "-WorkbookPath", $path)
+    if ($run.ExitCode -ne 0) { throw "Couldn't clear $($info.File): $(($run.Output | Where-Object { "$_".Trim() } | Select-Object -Last 2) -join ' ')" }
     $backup = Get-ChildItem (Join-Path (Split-Path $path) "Backups") -Filter "*.xlsx" -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     Write-AuditEntry @{ op = "workbook-clear"; title = "Cleared $($info.File)"; category = "Workbooks"; mode = "Apply"; counts = @{ Removed = $rows }
@@ -350,8 +364,8 @@ function Initialize-AppWorkbooks {
         if (Test-Path -LiteralPath $path) { continue }
         New-Item -ItemType Directory -Path (Split-Path $path) -Force | Out-Null
         $reset = Join-Path $RepoRoot $info.Area $info.Script
-        $output = & (Get-Process -Id $PID).Path -NoLogo -NoProfile -NonInteractive -File $reset -Force -WorkbookPath $path 2>&1
-        if ($LASTEXITCODE -ne 0) { Write-Host "⚠️  Couldn't create $($path): $(($output | Select-Object -Last 1))" -ForegroundColor Yellow }
+        $run = Invoke-SealedScript $reset @("-Force", "-WorkbookPath", $path)
+        if ($run.ExitCode -ne 0) { Write-Host "⚠️  Couldn't create $($path): $(($run.Output | Where-Object { "$_".Trim() } | Select-Object -Last 1))" -ForegroundColor Yellow }
         else { Write-Host "📄 Created $path" -ForegroundColor DarkGray }
     }
 }

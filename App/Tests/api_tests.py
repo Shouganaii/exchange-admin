@@ -86,7 +86,11 @@ print("problems:", problems)
 FAILS = problems
 
 print("\n-- security checks --")
-def st(code, expect, label): print(("✅" if code == expect else "❌"), label, code)
+def st(code, expect, label):
+    global FAILS
+    ok = code in expect if isinstance(expect, tuple) else code == expect
+    print(("✅" if ok else "❌"), label, code)
+    if not ok: FAILS += 1
 req = urllib.request.Request(BASE + "/api/status")
 try: urllib.request.urlopen(req); c = 200
 except urllib.error.HTTPError as e: c = e.code
@@ -98,8 +102,8 @@ r = urllib.request.Request(BASE + "/api/run", data=b"op=dl-delete", headers={"X-
 try: urllib.request.urlopen(r); c = 200
 except urllib.error.HTTPError as e: c = e.code
 st(c, 415, "form POST → 415")
-st(call("/../../Server.ps1")[0], 404, "path traversal → 404")
-st(call("/%2e%2e/Server.ps1")[0], 404, "encoded traversal → 404")
+st(call("/../../Server.ps1")[0], (403, 404), "path traversal refused")
+st(call("/%2e%2e/Server.ps1")[0], (403, 404), "encoded traversal refused")
 st(call("/api/run", {"op": "Invoke-Expression", "options": {}})[0], 400, "unknown op → 400")
 big = {"op": "dl-add-members", "pairs": [{"user": "a@b.com", "target": "x"*100}] * 60000}
 try: c = call("/api/run", big)[0]

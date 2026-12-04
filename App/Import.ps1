@@ -315,11 +315,10 @@ function Import-DistroWorkbook([hashtable]$Arguments) {
         ConvertTo-Json -InputObject $rows -Depth 4 | Set-Content -LiteralPath $temp -Encoding utf8
         Protect-Path $temp "600"
         $reset = Join-Path $RepoRoot $info.Area $info.Script
-        $pwsh = (Get-Process -Id $PID).Path
         $flags = @("-Force", "-WorkbookPath", $path, "-ImportPath", $temp)
         if ($append) { $flags += "-KeepData" }
-        $output = & $pwsh -NoLogo -NoProfile -NonInteractive -File $reset @flags 2>&1
-        if ($LASTEXITCODE -ne 0) { throw "Couldn't write $($info.File): $(($output | Select-Object -Last 2) -join ' ')" }
+        $run = Invoke-SealedScript $reset $flags
+        if ($run.ExitCode -ne 0) { throw "Couldn't write $($info.File): $(($run.Output | Where-Object { "$_".Trim() } | Select-Object -Last 2) -join ' ')" }
     } finally {
         Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue
     }
